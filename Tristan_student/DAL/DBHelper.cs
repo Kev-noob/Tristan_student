@@ -17,7 +17,7 @@ namespace Agapito_bct.DAL
         {
             string connStr = "server=localhost;" +
                              "port=3306;" +
-                             "database=BCT_db;" +
+                             "database=bct_db;" +
                              "user=root;" +
                              "password=;";
             return new MySqlConnection(connStr);
@@ -60,6 +60,33 @@ namespace Agapito_bct.DAL
 
                 return false;
             }
+        }
+
+        //GET COURSES FROM SUPER ADMIN TABLE
+        public static List<Courses> GetCourse()
+        {
+            List<Courses> courseList = new List<Courses>();
+
+            using (MySqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                string sql = "SELECT id, course_name FROM courses ORDER BY course_name";
+                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                {
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read()) // loop through each row
+                        {
+                            courseList.Add(new Courses
+                            {
+                                Id = reader.GetInt32("id"),
+                                Course_name = reader.GetString("course_name")
+                            });
+                        }
+                    }
+                }
+            }
+            return courseList;
         }
     }
 }

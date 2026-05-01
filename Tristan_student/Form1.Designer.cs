@@ -77,12 +77,12 @@
             this.label5 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.yearlv_txtBox = new System.Windows.Forms.TextBox();
-            this.course_txtBox = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
             this.id_txtBox = new System.Windows.Forms.TextBox();
             this.password_txtBox = new System.Windows.Forms.TextBox();
             this.confirmPass_txtBox = new System.Windows.Forms.TextBox();
             this.name_txtBox = new System.Windows.Forms.TextBox();
+            this.courses_comboBox = new System.Windows.Forms.ComboBox();
             this.MAIN_.SuspendLayout();
             this.Container.SuspendLayout();
             this.INS.SuspendLayout();
@@ -159,8 +159,8 @@
             // Container
             // 
             this.Container.BackColor = System.Drawing.Color.Transparent;
-            this.Container.Controls.Add(this.INS);
             this.Container.Controls.Add(this.Student);
+            this.Container.Controls.Add(this.INS);
             this.Container.Location = new System.Drawing.Point(82, 77);
             this.Container.Name = "Container";
             this.Container.Size = new System.Drawing.Size(340, 440);
@@ -452,8 +452,8 @@
             // Student
             // 
             this.Student.BackColor = System.Drawing.Color.Transparent;
-            this.Student.Controls.Add(this.login_panel);
             this.Student.Controls.Add(this.reg_panel);
+            this.Student.Controls.Add(this.login_panel);
             this.Student.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Student.Location = new System.Drawing.Point(0, 0);
             this.Student.Name = "Student";
@@ -555,6 +555,7 @@
             // reg_panel
             // 
             this.reg_panel.BackColor = System.Drawing.Color.Transparent;
+            this.reg_panel.Controls.Add(this.courses_comboBox);
             this.reg_panel.Controls.Add(this.GoTo_INS_reg);
             this.reg_panel.Controls.Add(this.label9);
             this.reg_panel.Controls.Add(this.registerBtn);
@@ -564,7 +565,6 @@
             this.reg_panel.Controls.Add(this.label5);
             this.reg_panel.Controls.Add(this.label1);
             this.reg_panel.Controls.Add(this.yearlv_txtBox);
-            this.reg_panel.Controls.Add(this.course_txtBox);
             this.reg_panel.Controls.Add(this.label4);
             this.reg_panel.Controls.Add(this.id_txtBox);
             this.reg_panel.Controls.Add(this.password_txtBox);
@@ -680,14 +680,6 @@
             this.yearlv_txtBox.Size = new System.Drawing.Size(224, 26);
             this.yearlv_txtBox.TabIndex = 8;
             // 
-            // course_txtBox
-            // 
-            this.course_txtBox.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.course_txtBox.Location = new System.Drawing.Point(110, 217);
-            this.course_txtBox.Name = "course_txtBox";
-            this.course_txtBox.Size = new System.Drawing.Size(224, 26);
-            this.course_txtBox.TabIndex = 7;
-            // 
             // label4
             // 
             this.label4.AutoSize = true;
@@ -731,6 +723,15 @@
             this.name_txtBox.Name = "name_txtBox";
             this.name_txtBox.Size = new System.Drawing.Size(224, 26);
             this.name_txtBox.TabIndex = 5;
+            // 
+            // courses_comboBox
+            // 
+            this.courses_comboBox.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.courses_comboBox.FormattingEnabled = true;
+            this.courses_comboBox.Location = new System.Drawing.Point(110, 217);
+            this.courses_comboBox.Name = "courses_comboBox";
+            this.courses_comboBox.Size = new System.Drawing.Size(224, 28);
+            this.courses_comboBox.TabIndex = 22;
             // 
             // Form1
             // 
@@ -805,7 +806,6 @@
         private System.Windows.Forms.TextBox confirmPass_txtBox;
         private System.Windows.Forms.TextBox password_txtBox;
         private System.Windows.Forms.TextBox yearlv_txtBox;
-        private System.Windows.Forms.TextBox course_txtBox;
         private System.Windows.Forms.TextBox id_txtBox;
         private System.Windows.Forms.TextBox name_txtBox;
         private System.Windows.Forms.Panel login_panel;
@@ -817,6 +817,7 @@
         private System.Windows.Forms.TextBox login_password_txtBox;
         private System.Windows.Forms.TextBox login_id_txtBox;
         private System.Windows.Forms.Panel MAIN_;
+        private System.Windows.Forms.ComboBox courses_comboBox;
     }
 }
 

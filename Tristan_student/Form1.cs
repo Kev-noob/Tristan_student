@@ -18,6 +18,11 @@ namespace Agapito_bct
         public Form1()
         {
             InitializeComponent();
+            this.Load += new EventHandler(Form1_Load); 
+        }
+      private void Form1_Load(object sender, EventArgs e)
+        {
+            LoadCourses()   ;
         }
 
         //DATABASE CONNECTION--->
@@ -31,6 +36,26 @@ namespace Agapito_bct
             return new MySqlConnection(connStr);
         }//<----
 
+        //LOAD COURSES (FROM SUPER ADMIN) TO COMBOBOX (STUDENT REGISTER)
+        private void LoadCourses()
+        {
+            //CALL THE DBHELPER FOLDER TO GET COURSES-->
+            try
+            {
+                List<Courses> courseList = DBHelper.GetCourse();
+                courseList.Insert(0, new Courses { Id = 0, Course_name = "" });
+                courses_comboBox.DataSource = courseList;
+                courses_comboBox.DisplayMember = "Course_name";
+                courses_comboBox.ValueMember = "Id";
+                courses_comboBox.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading courses: " + ex.Message);
+            }//<--
+
+
+        }
         private void closeBtn_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -54,143 +79,8 @@ namespace Agapito_bct
             reg_panel.BringToFront();
         }
 
-        private void registerBtn_Click(object sender, EventArgs e)
-        {
-            string studentId = id_txtBox.Text.Trim();
-            string fullName = name_txtBox.Text.Trim();
-            string course = course_txtBox.Text.Trim();
-            string password = password_txtBox.Text;
-            string confirmPassword = confirmPass_txtBox.Text;
-
-            //input & placeholder verification-->
-            if (name_txtBox.Text == "" ||
-                   id_txtBox.Text == "" ||
-                   course_txtBox.Text == "" ||
-                   yearlv_txtBox.Text == "" ||
-                   password_txtBox.Text == "" ||
-                   confirmPass_txtBox.Text == "")
-            {
-                MessageBox.Show("Please complete inputs.");
-                return;
-            }//<--
-
-
-            //PASSWORD CHECKER-->
-            if (password != confirmPassword)
-            {
-                MessageBox.Show("PasswordS does not match.");
-                return;
-            }//<---
-
-
-            //YEAR LEVEL CHECKER--->
-            int yearLevel;
-            if (!int.TryParse(yearlv_txtBox.Text.Trim(), out yearLevel))
-            {
-                MessageBox.Show("Year level must be a number.");
-                return;
-            }
-
-            if (yearLevel < 1 || yearLevel > 4)
-            {
-                MessageBox.Show("Year level must be between 1 and 4.");
-                return;
-            }//<---
-
-
-
-            //INSERT TO DATABASE--->
-            using (MySqlConnection conn = GetConnection())
-            {
-                conn.Open();
-
-                //ID UNIQUENESS CHEKER--->
-                string checkSql = "SELECT COUNT(*) FROM inputs WHERE student_id = @studentId";
-                using (MySqlCommand checkCmd = new MySqlCommand(checkSql, conn))
-                {
-                    checkCmd.Parameters.AddWithValue("@studentId", studentId);
-                    int count = Convert.ToInt32(checkCmd.ExecuteScalar());
-                    if (count > 0)
-                    {
-                        MessageBox.Show("Student ID already exists. Please choose a different one.");
-                        return;
-                    }
-                }//<----
-
-
-                string sql = @"INSERT INTO inputs (student_id, full_name, course, year_level, password)
-                             VALUES(@student_id, @full_name, @course, @year_level, @password)";
-
-                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
-                {
-                    cmd.Parameters.AddWithValue("@student_id", studentId);
-                    cmd.Parameters.AddWithValue("@full_name", fullName);
-                    cmd.Parameters.AddWithValue("@course", course);
-                    cmd.Parameters.AddWithValue("@year_level", yearLevel);
-                    cmd.Parameters.AddWithValue("@password", password);
-                    cmd.ExecuteNonQuery();
-                }
-
-            }//<----
-            MessageBox.Show("Registered Succesfully.");
-        }
-
-        private void loginBtn_Click(object sender, EventArgs e)
-        {
-            string studentId = login_id_txtBox.Text.Trim();
-            string password = login_password_txtBox.Text;
-
-            //CHECK FOR EMPTY TEXTBOX---->
-            if (studentId == "" || password == "")
-            {
-                MessageBox.Show("Please complete inputs.");
-                return;
-            }//<----
-
-
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                    string sql = "SELECT student_id, full_name FROM inputs WHERE student_id=@student_id AND password=@password";
-                    using (MySqlCommand cmd = new MySqlCommand(sql, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@student_id", studentId);
-                        cmd.Parameters.AddWithValue("@password", password);
-
-                        using (var reader = cmd.ExecuteReader())
-                        {
-                            if (reader.Read())
-                            {
-                                string id = reader.GetString("student_id");
-                                string name = reader.GetString("full_name");
-
-
-                                //GO TO HOME SCREEN
-                                Form2 loginForm = new Form2();
-                                this.Hide();
-                                loginForm.Show();
-                            }
-                            else
-                            {
-                                MessageBox.Show("Invalid Student ID or Password.");
-                            }
-                        }
-                    }
-                }
-
-            }
-            catch (MySqlException ex)
-            {
-                MessageBox.Show("Database error: " + ex.Message);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error: " + ex.Message);
-            }
-        }
-
+       
+       
         private void GoTo_INS_login_Click(object sender, EventArgs e)
         {
             INS.BringToFront();
@@ -261,14 +151,15 @@ namespace Agapito_bct
         {
             string studentId = id_txtBox.Text.Trim();
             string fullName = name_txtBox.Text.Trim();
-            string course = course_txtBox.Text.Trim();
+            int courseId = courses_comboBox.SelectedValue != null ?
+                   Convert.ToInt32(courses_comboBox.SelectedValue) : 0;
             string password = password_txtBox.Text;
             string confirmPassword = confirmPass_txtBox.Text;
 
             //input & placeholder verification-->
             if (name_txtBox.Text == "" ||
                    id_txtBox.Text == "" ||
-                   course_txtBox.Text == "" ||
+                    courseId == 0 ||
                    yearlv_txtBox.Text == "" ||
                    password_txtBox.Text == "" ||
                    confirmPass_txtBox.Text == "")
@@ -321,14 +212,14 @@ namespace Agapito_bct
                 }//<----
 
 
-                string sql = @"INSERT INTO inputs (student_id, full_name,  year_level, password)
-                             VALUES(@student_id, @full_name,  @year_level, @password)";
+                string sql = @"INSERT INTO inputs (student_id, course_id, full_name,  year_level, password)
+                             VALUES(@student_id,@course_id, @full_name, @year_level, @password)";
 
                 using (MySqlCommand cmd = new MySqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@student_id", studentId);
+                    cmd.Parameters.AddWithValue("@course_id", courseId);
                     cmd.Parameters.AddWithValue("@full_name", fullName);
-
                     cmd.Parameters.AddWithValue("@year_level", yearLevel);
                     cmd.Parameters.AddWithValue("@password", password);
                     cmd.ExecuteNonQuery();

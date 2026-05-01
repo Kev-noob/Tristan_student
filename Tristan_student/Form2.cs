@@ -21,5 +21,10 @@ namespace Agapito_bct
         {
             this.Close();
         }
+
+        private void Close_Click(object sender, EventArgs e)
+        {
+            this.Dispose();
+        }
     }
 }
